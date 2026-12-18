@@ -1,0 +1,10 @@
+/workspace/tmp/
+__pycache__/
+*.py[cod]
+.env
+*.log
+*.safetensors
+*.ckpt
+/experiments/*/checkpoints/
+/experiments/*/artifacts/
+/experiments/*/outputs/

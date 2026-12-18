@@ -1,0 +1,4 @@
+interface:
+  display_name: "科研项目初始化与整理"
+  short_description: "初始化科研项目或迁移已有代码、文档和实验结果，检查资源链接与运行入口"
+  default_prompt: "使用 $project-create 初始化或整理指定的科研项目，保留现有内容并验证迁移结果。"
