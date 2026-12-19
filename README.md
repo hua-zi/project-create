@@ -47,7 +47,7 @@ project/
 ├── hf_model/                # 默认指向 ~/softwares/hf_model
 ├── experiments/
 │   └── <name>/              # 有具体实验时创建
-│       ├── results.md       # 首屏 Current Summary
+│       ├── results.md       # Current Summary
 │       └── runs.md          # 命令、版本、参数与日志
 ├── notes/
 │   ├── cur_mainline.md      # 当前研究假设与待定决策
