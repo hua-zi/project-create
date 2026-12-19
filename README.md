@@ -4,15 +4,13 @@
 
 ## 安装
 
-需要 Git、Python 3.9 或以上版本，以及能读取本仓库的 GitHub SSH 密钥。Codex 会在初始化和检查项目时自动运行 Python 辅助脚本，无需手动执行。以下命令适用于 Bash，资源链接需要文件系统支持软链接。
+在 Codex 对话框中发送以下消息，使用内置的 Skill Installer 安装。
 
-```bash
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-git clone git@github.com:hua-zi/project-create.git \
-  "${CODEX_HOME:-$HOME/.codex}/skills/project-create"
+```text
+$skill-installer 从 https://github.com/hua-zi/project-create 的 main 分支安装技能。SKILL.md 位于仓库根目录（.），安装名称为 project-create。
 ```
 
-如果目标目录已经存在，请先检查它的来源，避免覆盖本地修改。通过上面的方式安装过的用户可直接[更新](#更新)。
+安装时需要有该仓库的读取权限。使用时，Codex 会自动运行依赖 Python 3.9 或更高版本的辅助脚本。
 
 ## 在 Codex 中使用
 
@@ -78,10 +76,10 @@ Codex 根据 [技能指令](SKILL.md) 和 [迁移指南](references/migration.md
 
 ## 更新
 
-仅在通过 Git 克隆安装的技能目录内执行。
+Skill Installer 遇到同名目录会停止安装。需要更新时，可在 Codex 中发送以下消息。
 
-```bash
-git -C "${CODEX_HOME:-$HOME/.codex}/skills/project-create" pull --ff-only
+```text
+$skill-installer 请先检查已安装的 project-create，若有本地修改请暂停并告知我。否则将旧版备份到技能目录之外，再从 https://github.com/hua-zi/project-create 的 main 分支根目录（.）安装新版，名称为 project-create。
 ```
 
 更新技能不会自动修改以前整理过的项目。
