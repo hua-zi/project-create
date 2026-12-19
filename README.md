@@ -112,3 +112,7 @@ git -C "${CODEX_HOME:-$HOME/.codex}/skills/project-create" pull --ff-only
 ```
 
 更新技能不会自动修改以前整理过的项目。
+
+## 参考资料
+
+- [科研项目组织与管理（微信公众号文章）](https://mp.weixin.qq.com/s/lMTRAGGL72QwKJ1wwTpO_A?click_id=143014818)
