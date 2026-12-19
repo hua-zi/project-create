@@ -4,7 +4,7 @@
 
 ## 安装
 
-需要 Git、Python 3.9 或以上版本，以及能读取本仓库的 GitHub SSH 密钥。两个辅助脚本只依赖 Python 标准库。以下命令适用于 Bash，资源链接需要文件系统支持软链接。
+需要 Git、Python 3.9 或以上版本，以及能读取本仓库的 GitHub SSH 密钥。Codex 会在初始化和检查项目时自动运行 Python 辅助脚本，无需手动执行。以下命令适用于 Bash，资源链接需要文件系统支持软链接。
 
 ```bash
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
@@ -16,14 +16,20 @@ git clone git@github.com:hua-zi/project-create.git \
 
 ## 在 Codex 中使用
 
-在目标项目里打开 Codex，从下面的示例中选择一条发送。若技能列表尚未刷新，重新打开 Codex 再试。
+在目标项目里打开 Codex，在对话框中输入 `$project-create`，后面写上具体需求。例如
+
+```text
+$project-create 检查当前项目是否符合规范，不符合的地方重新整理一下。
+```
+
+若技能列表尚未刷新，重新打开 Codex 再试。
 
 | 想做什么 | 发送给 Codex 的指令 |
 |---|---|
 | 初始化空目录 | `$project-create 初始化当前项目，项目名为 VideoQA，研究目标是减少视频问答的推理开销。` |
 | 整理已有项目 | `$project-create 重新整理当前项目，保留已有代码、文档和实验结果。` |
 | 指定路径 | `$project-create 整理 /path/to/project，把历史评测结果归档到 experiments 下。` |
-| 检查并修正 | `$project-create 检查当前项目是否符合规范，不符合的地方重新整理一下。` |
+| 添加实验记录 | `$project-create 为当前项目添加 baseline 实验记录，保留已有结果。` |
 | 只看方案 | `$project-create 只列出建议的路径映射和迁移风险，不修改文件。` |
 
 **已有项目默认会实际移动文件。** 若希望先审阅方案，请明确要求只读检查。建议先备份重要的未提交内容和被 Git 忽略的数据。
@@ -68,40 +74,7 @@ Codex 根据 [技能指令](SKILL.md) 和 [迁移指南](references/migration.md
 
 脚本只执行明确给出的移动映射，补齐缺失模板并追加缺少的忽略规则。重复初始化不会覆盖已有文档。移动后旧路径可能在 Git 中显示为删除，新路径显示为未跟踪，提交前应核对两侧内容。
 
-## 直接使用命令行
-
-也可以独立调用脚本。下列示例使用同一个 Shell，请先把 ROOT 换成实际的项目路径。
-
-```bash
-SKILL="${CODEX_HOME:-$HOME/.codex}/skills/project-create"
-ROOT="/path/to/project"
-```
-
-**初始化并检查项目**
-
-```bash
-python3 "$SKILL/scripts/init_project.py" "$ROOT" \
-  --name VideoQA --direction 视频理解 --goal 降低推理开销
-python3 "$SKILL/scripts/verify_project.py" "$ROOT"
-```
-
-**给已有项目添加实验记录**
-
-```bash
-python3 "$SKILL/scripts/init_project.py" "$ROOT" --experiment baseline
-python3 "$SKILL/scripts/verify_project.py" "$ROOT" --experiment baseline
-```
-
-**预览目录迁移**
-
-假设根目录已有 src 和 tests，且对应目标尚不存在。先预览，确认后去掉 `--dry-run` 执行一次。
-
-```bash
-python3 "$SKILL/scripts/init_project.py" "$ROOT" --dry-run \
-  --move src=workspace/src --move tests=workspace/tests
-```
-
-移动只支持同一文件系统内的根目录条目。脚本不自动改写导入、启动参数或 CI，也不提供整批回滚。执行中断后先核对已完成的移动。检查脚本覆盖目录、核心文档链接、资源入口和指定实验，迁移后仍需运行项目自己的最小验证命令。
+自动移动仅支持同一文件系统内的项目根目录条目。迁移无法整批回滚，若执行中断，请先核对已移动的文件。迁移后还需用项目自身的测试或启动命令验证关键入口。
 
 ## 更新
 
