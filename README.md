@@ -57,7 +57,7 @@ project/
 │   ├── cur_mainline.md      # 当前研究假设与待定决策
 │   └── archive/             # 过期草案
 ├── ref-papers/              # 论文 LaTeX 源码，只读
-├── ref-repos/               # 参考实现与上游快照
+├── ref-repos/               # 参考实现与上游快照，只读
 └── workspace/               # 自研代码、脚本、配置和测试
     └── tmp/                 # 按任务分目录存放临时文件
 ```
