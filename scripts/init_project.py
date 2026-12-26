@@ -3,6 +3,8 @@ import argparse
 import os
 from pathlib import Path
 
+from project_rules import git_checks, link_rules, missing_instructions
+
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 DIRS = ('docs', 'docs/spec', 'notes', 'notes/archive', 'workspace', 'workspace/tmp',
         'ref-papers', 'ref-repos', 'experiments')
@@ -80,6 +82,7 @@ def initialize(args):
         raise ValueError('请选择具体项目目录')
     check_directory(root)
     moves = preflight(root, args)
+    links = link_rules(root, moves) if root.exists() else {}
     for src, dest in moves.items():
         print(f'移动 {src} -> {dest}', flush=True)
         if not args.dry_run:
@@ -127,9 +130,21 @@ def initialize(args):
             content = content.replace('{{' + key + '}}', value)
         with path.open('x', encoding='utf-8') as stream:
             stream.write(content)
+    agents = root / 'AGENTS.md'
+    if agents.exists():
+        extra = missing_instructions((ASSETS / 'AGENTS.md').read_text(encoding='utf-8'),
+                                     agents.read_text(encoding='utf-8'))
+        if extra:
+            print('补充 AGENTS.md', *extra)
+            if not args.dry_run:
+                with agents.open('a', encoding='utf-8') as stream:
+                    stream.write('\n\n' + '\n'.join(extra) + '\n')
+    rules.extend(links.values())
     ignore = root / '.gitignore'
     current = ignore.read_text(encoding='utf-8') if ignore.exists() else ''
-    missing = [rule for rule in rules if rule not in current.splitlines()]
+    existing = set(current.splitlines())
+    missing = [rule for rule in dict.fromkeys(rules)
+               if rule and not rule.startswith('#') and rule not in existing]
     if missing:
         print('补充 .gitignore', *missing)
         if not args.dry_run:
@@ -137,6 +152,10 @@ def initialize(args):
                 if current and not current.endswith('\n'):
                     stream.write('\n')
                 stream.write('\n'.join(missing) + '\n')
+
+    if not args.dry_run:
+        for problem in git_checks(root, links):
+            print('警告：', problem)
 
 
 def main():

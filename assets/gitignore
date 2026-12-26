@@ -8,3 +8,7 @@ __pycache__/
 /experiments/*/checkpoints/
 /experiments/*/artifacts/
 /experiments/*/outputs/
+
+# Local references
+/ref-papers/
+/ref-repos/

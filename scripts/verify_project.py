@@ -5,7 +5,8 @@ import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from init_project import DIRS, RESOURCES, files
+from init_project import ASSETS, DIRS, RESOURCES, files
+from project_rules import git_checks, link_rules, missing_instructions
 
 
 def main():
@@ -44,6 +45,19 @@ def main():
                 if not link.scheme and not link.netloc and link.path:
                     if not (path.parent / unquote(link.path)).exists():
                         errors.append(f'链接失效 {name} -> {raw}')
+    agents = root / 'AGENTS.md'
+    if agents.is_file() and missing_instructions(
+            (ASSETS / 'AGENTS.md').read_text(encoding='utf-8'), agents.read_text(encoding='utf-8')):
+        errors.append('AGENTS.md 缺少文档汇报或 Git 提交规则')
+    links = link_rules(root, {})
+    ignore = root / '.gitignore'
+    if ignore.is_file():
+        patterns = set(ignore.read_text(encoding='utf-8').splitlines())
+        required = {'/ref-papers/', '/ref-repos/', *links.values()}
+        required.update('/' + name for name in RESOURCES if not os.path.lexists(root / name))
+        for rule in sorted(required - patterns):
+            errors.append(f'.gitignore 缺少 {rule}')
+    errors.extend(git_checks(root, links))
     if errors:
         parser.exit(1, '\n'.join(errors) + '\n')
     print('结构与核心文档检查通过', root)
